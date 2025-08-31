@@ -7,7 +7,7 @@ import { NewTokenDialog } from './new-token-dialog';
 import { JsonViewer } from './json-viewer';
 import { TokenFlowLogo } from './tokenflow-logo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MoreHorizontal, X, Search, ListTree, Copy, GitBranch, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
+import { MoreHorizontal, X, Search, ListTree, Copy, GitBranch, ArrowDownToLine, ArrowUpFromLine, Save } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
@@ -20,16 +20,47 @@ export function MainLayout() {
   const [isNewTokenDialogOpen, setNewTokenDialogOpen] = useState(false);
   const [isSettingsDialogOpen, setSettingsDialogOpen] = useState(false);
   
-  const { tokenSets } = useTokens();
+  const { tokenSets, setTokenSetsFromString } = useTokens();
   const { toast } = useToast();
-  const jsonString = JSON.stringify(tokenSets, null, 2);
 
+  const [editedJson, setEditedJson] = useState(JSON.stringify(tokenSets, null, 2));
+  const [jsonError, setJsonError] = useState(false);
+
+  const handleJsonChange = (newJson: string) => {
+    setEditedJson(newJson);
+    try {
+      JSON.parse(newJson);
+      setJsonError(false);
+    } catch (e) {
+      setJsonError(true);
+    }
+  };
+
+  const handleApplyJson = () => {
+    if (jsonError) {
+       toast({
+        variant: "destructive",
+        title: "Invalid JSON",
+        description: "Please fix the errors in the JSON before applying.",
+      });
+      return;
+    }
+    setTokenSetsFromString(editedJson);
+  };
+  
   const handleCopy = () => {
-    navigator.clipboard.writeText(jsonString);
+    navigator.clipboard.writeText(editedJson);
     toast({
         title: "Copied to Clipboard",
         description: "The JSON tokens have been copied.",
     });
+  }
+
+  const handleTabChange = (value: string) => {
+    if (value === 'json') {
+      setEditedJson(JSON.stringify(tokenSets, null, 2));
+      setJsonError(false);
+    }
   }
 
   return (
@@ -49,7 +80,7 @@ export function MainLayout() {
           </div>
       </header>
       
-      <Tabs defaultValue="tokens" className="flex flex-col flex-grow">
+      <Tabs defaultValue="tokens" className="flex flex-col flex-grow" onValueChange={handleTabChange}>
         <TabsList className="m-2 bg-transparent justify-start border-b border-border rounded-none p-0 h-auto">
           <TabsTrigger value="tokens" className="py-2 text-xs rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:shadow-none data-[state=active]:bg-transparent">Tokens</TabsTrigger>
           <TabsTrigger value="inspect" className="py-2 text-xs rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:shadow-none data-[state=active]:bg-transparent">Inspect</TabsTrigger>
@@ -84,15 +115,26 @@ export function MainLayout() {
           Inspect your tokens here.
         </TabsContent>
         <TabsContent value="json" className="flex-grow overflow-hidden mt-0 flex flex-col">
-            <div className="p-2 border-b border-border">
-                <Button onClick={handleCopy} size="sm">
-                    <Copy className="mr-2 h-4 w-4" />
-                    Copy JSON
-                </Button>
+            <div className="p-2 border-b border-border flex justify-between items-center">
+                <div className="flex gap-2">
+                    <Button onClick={handleCopy} size="sm">
+                        <Copy className="mr-2 h-4 w-4" />
+                        Copy JSON
+                    </Button>
+                    <Button onClick={handleApplyJson} size="sm" variant="outline" disabled={jsonError}>
+                        <Save className="mr-2 h-4 w-4" />
+                        Apply & Save Changes
+                    </Button>
+                </div>
+                 {jsonError && <p className="text-xs text-destructive">Invalid JSON format</p>}
             </div>
-            <ScrollArea className="flex-grow rounded-md bg-[#1e1e1e]">
-                <JsonViewer jsonString={jsonString} />
-            </ScrollArea>
+            <div className="flex-grow rounded-md bg-[#1e1e1e] overflow-hidden">
+                <JsonViewer 
+                    jsonString={editedJson} 
+                    onJsonChange={handleJsonChange}
+                    hasError={jsonError} 
+                />
+            </div>
         </TabsContent>
       </Tabs>
 

@@ -15,6 +15,7 @@ interface TokenContextType {
   getTokensByType: (type: TokenType) => Token[];
   setActiveTokenSet: (setName: string) => void;
   addTokenSet: (setName: string) => void;
+  setTokenSetsFromString: (jsonString: string) => void;
 }
 
 const TokenContext = createContext<TokenContextType | undefined>(undefined);
@@ -132,6 +133,29 @@ export function TokenProvider({ children }: { children: ReactNode }) {
     })
   }, [tokenSets, toast]);
 
+  const setTokenSetsFromString = useCallback((jsonString: string) => {
+    try {
+      const newSets = JSON.parse(jsonString);
+      // Basic validation
+      if (typeof newSets !== 'object' || newSets === null || Array.isArray(newSets)) {
+        throw new Error('JSON must be an object of token sets.');
+      }
+      // TODO: Add more robust validation for token structure
+      setTokenSets(newSets);
+      toast({
+        title: 'Tokens Updated',
+        description: 'Your changes from the JSON editor have been applied.',
+      });
+    } catch (e) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid JSON format',
+        description: 'The provided JSON could not be parsed. Please check the syntax.',
+      });
+    }
+  }, [toast]);
+
+
   const getTokensByType = useCallback((type: TokenType) => {
     return (tokenSets[activeTokenSet] || []).filter(t => t.type === type);
   }, [tokenSets, activeTokenSet]);
@@ -145,7 +169,8 @@ export function TokenProvider({ children }: { children: ReactNode }) {
     deleteToken, 
     getTokensByType,
     setActiveTokenSet,
-    addTokenSet
+    addTokenSet,
+    setTokenSetsFromString
   };
 
   return <TokenContext.Provider value={value}>{children}</TokenContext.Provider>;
