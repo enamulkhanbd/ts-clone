@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { TokenPanel } from './token-panel';
 import { SettingsDialog } from './settings-dialog';
 import { NewTokenDialog } from './new-token-dialog';
+import { JsonExportDialog } from './json-export-dialog';
 import { TokenFlowLogo } from './tokenflow-logo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { MoreHorizontal, X, Search, ListTree, Braces } from 'lucide-react';
@@ -15,6 +16,7 @@ import { Separator } from './ui/separator';
 export function MainLayout() {
   const [isNewTokenDialogOpen, setNewTokenDialogOpen] = useState(false);
   const [isSettingsDialogOpen, setSettingsDialogOpen] = useState(false);
+  const [isJsonDialogOpen, setJsonDialogOpen] = useState(false);
   
   return (
     <div className="h-full w-full bg-card text-foreground flex flex-col">
@@ -57,7 +59,7 @@ export function MainLayout() {
           <Button variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
             <ListTree className="h-4 w-4"/>
           </Button>
-           <Button variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
+           <Button variant="outline" size="icon" className="h-8 w-8 flex-shrink-0" onClick={() => setJsonDialogOpen(true)}>
             <Braces className="h-4 w-4"/>
           </Button>
         </div>
@@ -74,6 +76,7 @@ export function MainLayout() {
       
       <NewTokenDialog open={isNewTokenDialogOpen} onOpenChange={setNewTokenDialogOpen} />
       <SettingsDialog open={isSettingsDialogOpen} onOpenChange={setSettingsDialogOpen} />
+      <JsonExportDialog open={isJsonDialogOpen} onOpenChange={setJsonDialogOpen} />
     </div>
   );
 }
