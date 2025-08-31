@@ -32,7 +32,7 @@ import { useToast } from '@/hooks/use-toast';
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   value: z.string().min(1, "Value is required."),
-  type: z.enum(['color', 'spacing', 'typography', 'other']),
+  type: z.enum(['color', 'spacing', 'typography', 'other', 'sizing', 'borderRadius', 'borderWidth', 'border', 'opacity', 'boxShadow', 'fontFamily', 'fontWeight', 'lineHeight', 'fontSize', 'letterSpacing', 'paragraphSpacing', 'textCase', 'textDecoration', 'composition', 'assets', 'dimension', 'boolean', 'text', 'number']),
   description: z.string().optional(),
 });
 
@@ -127,7 +127,27 @@ export function NewTokenDialog({ open, onOpenChange }: NewTokenDialogProps) {
                     <SelectContent>
                       <SelectItem value="color">Color</SelectItem>
                       <SelectItem value="spacing">Spacing</SelectItem>
+                      <SelectItem value="sizing">Sizing</SelectItem>
                       <SelectItem value="typography">Typography</SelectItem>
+                      <SelectItem value="fontFamily">Font Family</SelectItem>
+                      <SelectItem value="fontWeight">Font Weight</SelectItem>
+                      <SelectItem value="lineHeight">Line Height</SelectItem>
+                      <SelectItem value="fontSize">Font Size</SelectItem>
+                      <SelectItem value="letterSpacing">Letter Spacing</SelectItem>
+                      <SelectItem value="paragraphSpacing">Paragraph Spacing</SelectItem>
+                      <SelectItem value="textCase">Text Case</SelectItem>
+                      <SelectItem value="textDecoration">Text Decoration</SelectItem>
+                      <SelectItem value="border">Border</SelectItem>
+                      <SelectItem value="borderRadius">Border Radius</SelectItem>
+                      <SelectItem value="borderWidth">Border Width</SelectItem>
+                      <SelectItem value="opacity">Opacity</SelectItem>
+                      <SelectItem value="boxShadow">Box Shadow</SelectItem>
+                      <SelectItem value="composition">Composition</SelectItem>
+                      <SelectItem value="assets">Assets</SelectItem>
+                      <SelectItem value="dimension">Dimension</SelectItem>
+                      <SelectItem value="boolean">Boolean</SelectItem>
+                      <SelectItem value="text">Text</SelectItem>
+                      <SelectItem value="number">Number</SelectItem>
                       <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>

@@ -50,4 +50,5 @@ const ResizableHandle = ({
   </ResizableHandlePrimitive>
 )
 
-export { ResizablePanelGroup, ResizablePanel, ResizableHandle, type PanelProps, type PanelGroupProps, type PanelResizeHandleProps };
+export { ResizablePanelGroup, ResizablePanel, ResizableHandle };
+export type { PanelProps, PanelGroupProps, PanelResizeHandleProps };

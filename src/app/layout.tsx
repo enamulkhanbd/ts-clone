@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'TokenFlow',
-  description: 'A web application for design token management, inspired by Figma and Tokens Studio.',
+  description: 'A standalone web app for design token management, inspired by Tokens Studio for Figma.',
 };
 
 export default function RootLayout({

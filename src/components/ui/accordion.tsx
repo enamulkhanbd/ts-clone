@@ -22,7 +22,7 @@ AccordionItem.displayName = "AccordionItem"
 
 const AccordionTrigger = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> & { onPlusClick?: () => void }
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> & { onPlusClick?: (e: React.MouseEvent) => void }
 >(({ className, children, onPlusClick, ...props }, ref) => (
   <AccordionPrimitive.Header className="flex group">
     <AccordionPrimitive.Trigger
@@ -39,7 +39,7 @@ const AccordionTrigger = React.forwardRef<
       </div>
     </AccordionPrimitive.Trigger>
     {onPlusClick && (
-      <button onClick={(e) => { e.stopPropagation(); onPlusClick(); }} className="h-7 w-7 flex items-center justify-center opacity-0 group-hover:opacity-100 mr-2 rounded hover:bg-accent">
+      <button onClick={(e) => { e.stopPropagation(); onPlusClick(e); }} className="h-7 w-7 flex items-center justify-center opacity-0 group-hover:opacity-100 mr-2 rounded hover:bg-accent">
         <Plus className="h-4 w-4" />
       </button>
     )}
