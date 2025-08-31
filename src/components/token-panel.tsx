@@ -101,8 +101,8 @@ export function TokenPanel({ onNewToken }: TokenPanelProps) {
             <ResizablePanel defaultSize={65} className="flex flex-col">
                 <ScrollArea className="flex-grow">
                     <Accordion type="multiple" defaultValue={Object.keys(tokenCategories)} className="w-full">
-                        {Object.keys(tokenCategories).map((category) => (
-                          <CategoryAccordion key={category} category={category as Category} getTokensForCategory={getTokensForCategory} onNewToken={onNewToken} />
+                        {(Object.keys(tokenCategories) as Category[]).map((category) => (
+                          <CategoryAccordion key={category} category={category} getTokensForCategory={getTokensForCategory} onNewToken={onNewToken} />
                         ))}
                     </Accordion>
                 </ScrollArea>
