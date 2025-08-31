@@ -19,9 +19,9 @@ interface JsonViewerProps {
 
 export function JsonViewer({ jsonString }: JsonViewerProps) {
   const highlightedJson = () => {
-    if (!jsonString) return null;
+    if (!jsonString) return { html: '', lineCount: 0 };
 
-    return jsonString.replace(
+    const html = jsonString.replace(
       /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
       (match) => {
         let cls = colors.number;
@@ -39,11 +39,26 @@ export function JsonViewer({ jsonString }: JsonViewerProps) {
         return `<span style="color: ${cls}">${match}</span>`;
       }
     ).replace(/[{}[\]]/g, (match) => `<span style="color: ${colors.bracket}">${match}</span>`);
+    
+    const lineCount = (html.match(/\n/g) || []).length + 1;
+
+    return { html, lineCount };
   };
 
+  const { html, lineCount } = highlightedJson();
+
   return (
-    <pre className="text-sm p-4 font-mono text-white/80">
-      <code dangerouslySetInnerHTML={{ __html: highlightedJson() || '' }} />
-    </pre>
+    <div className="flex text-sm font-mono bg-[#1e1e1e] text-white/80">
+      <div className="text-right pr-4 py-4 text-white/40 select-none border-r border-white/10">
+        {Array.from({ length: lineCount }, (_, i) => (
+          <div key={i}>{i + 1}</div>
+        ))}
+      </div>
+      <div className="relative flex-grow">
+         <pre className="p-4 overflow-auto whitespace-pre-wrap">
+           <code dangerouslySetInnerHTML={{ __html: html }} />
+         </pre>
+      </div>
+    </div>
   );
 }
