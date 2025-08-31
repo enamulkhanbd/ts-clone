@@ -6,7 +6,7 @@ import { SettingsDialog } from './settings-dialog';
 import { NewTokenDialog } from './new-token-dialog';
 import { TokenFlowLogo } from './tokenflow-logo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MoreHorizontal, X, Search, ListTree, Braces, Copy } from 'lucide-react';
+import { MoreHorizontal, X, Search, ListTree, Braces, Copy, GitBranch, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
@@ -89,13 +89,35 @@ export function MainLayout() {
                     Copy JSON
                 </Button>
             </div>
-            <ScrollArea className="flex-grow rounded-md bg-secondary/20">
-                <pre className="text-sm text-foreground p-4">
+            <ScrollArea className="flex-grow rounded-md bg-stone-950">
+                <pre className="text-sm text-white/80 p-4 font-mono">
                     <code>{jsonString}</code>
                 </pre>
             </ScrollArea>
         </TabsContent>
       </Tabs>
+
+      <footer className="flex items-center justify-between px-3 py-1.5 border-t border-border text-xs text-muted-foreground">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5">
+            <GitBranch className="h-3.5 w-3.5" />
+            <span>main</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="flex items-center gap-1.5 hover:text-foreground">
+              <ArrowDownToLine className="h-3.5 w-3.5" />
+              <span>Pull</span>
+            </button>
+             <button className="flex items-center gap-1.5 hover:text-foreground">
+              <ArrowUpFromLine className="h-3.5 w-3.5" />
+              <span>Push</span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <span>V 1.0.0</span>
+        </div>
+      </footer>
       
       <NewTokenDialog open={isNewTokenDialogOpen} onOpenChange={setNewTokenDialogOpen} />
       <SettingsDialog open={isSettingsDialogOpen} onOpenChange={setSettingsDialogOpen} />
