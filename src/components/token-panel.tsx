@@ -4,16 +4,10 @@ import { useState } from 'react';
 import { useTokens } from '@/contexts/token-provider';
 import { Button } from '@/components/ui/button';
 import { NewTokenDialog } from './new-token-dialog';
-import { TokenFlowLogo } from './tokenflow-logo';
+import { SettingsDialog } from './settings-dialog';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { Token, TokenType } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
 import { Paintbrush, Ruler, Type, ToyBrick, PlusCircle, Settings, MoreHorizontal } from 'lucide-react';
-
-interface TokenPanelProps {
-  selectedElement: string | null;
-  setElementStyles: React.Dispatch<React.SetStateAction<Record<string, React.CSSProperties>>>;
-}
 
 const tokenTypeIcons = {
   color: <Paintbrush className="w-3.5 h-3.5" />,
@@ -22,8 +16,9 @@ const tokenTypeIcons = {
   other: <ToyBrick className="w-3.5 h-3.5" />,
 };
 
-export function TokenPanel({ selectedElement, setElementStyles }: TokenPanelProps) {
-  const [isDialogOpen, setDialogOpen] = useState(false);
+export function TokenPanel() {
+  const [isNewTokenDialogOpen, setNewTokenDialogOpen] = useState(false);
+  const [isSettingsDialogOpen, setSettingsDialogOpen] = useState(false);
   const { tokens } = useTokens();
 
   const tokenSets = tokens.reduce((acc, token) => {
@@ -40,7 +35,7 @@ export function TokenPanel({ selectedElement, setElementStyles }: TokenPanelProp
       <header className="flex items-center justify-between p-2 border-b border-border">
           <h1 className="text-sm font-semibold px-2">Tokens Studio</h1>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-7 w-7">
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setSettingsDialogOpen(true)}>
                 <Settings className="h-4 w-4" />
             </Button>
             <Button variant="ghost" size="icon" className="h-7 w-7">
@@ -65,13 +60,14 @@ export function TokenPanel({ selectedElement, setElementStyles }: TokenPanelProp
       </div>
       
       <footer className="p-2 border-t border-border">
-        <Button size="sm" className="w-full" onClick={() => setDialogOpen(true)}>
+        <Button size="sm" className="w-full" onClick={() => setNewTokenDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />
           New Token
         </Button>
       </footer>
 
-      <NewTokenDialog open={isDialogOpen} onOpenChange={setDialogOpen} />
+      <NewTokenDialog open={isNewTokenDialogOpen} onOpenChange={setNewTokenDialogOpen} />
+      <SettingsDialog open={isSettingsDialogOpen} onOpenChange={setSettingsDialogOpen} />
     </div>
   );
 }
