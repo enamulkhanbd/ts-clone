@@ -13,12 +13,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Github, Save } from 'lucide-react';
+import { Github, Save, Loader2, CheckCircle, XCircle } from 'lucide-react';
 
 interface SettingsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+type SyncProvider = 'github' | 'azure';
+type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'error';
 
 function AzureDevOpsIcon(props: React.ComponentProps<'svg'>) {
     return (
@@ -29,7 +32,50 @@ function AzureDevOpsIcon(props: React.ComponentProps<'svg'>) {
 }
 
 export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
-  const [activeTab, setActiveTab] = useState("github");
+  const [activeTab, setActiveTab] = useState<SyncProvider>("github");
+  const [githubPat, setGithubPat] = useState('');
+  const [azurePat, setAzurePat] = useState('');
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('idle');
+
+  const handleConnect = async () => {
+    setConnectionStatus('connecting');
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    const pat = activeTab === 'github' ? githubPat : azurePat;
+
+    if (pat) {
+        // In a real app, you'd verify the PAT with the provider's API
+      if (pat.length > 10) { // Simple validation for demo
+        setConnectionStatus('connected');
+      } else {
+        setConnectionStatus('error');
+      }
+    } else {
+        setConnectionStatus('error');
+    }
+  };
+
+  const onTabChange = (value: string) => {
+    setActiveTab(value as SyncProvider);
+    setConnectionStatus('idle'); // Reset status on tab change
+    setGithubPat('');
+    setAzurePat('');
+  }
+  
+  const renderStatus = () => {
+    switch (connectionStatus) {
+      case 'connecting':
+        return <p className="text-sm text-muted-foreground flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Connecting...</p>;
+      case 'connected':
+        return <p className="text-sm text-green-500 flex items-center gap-2"><CheckCircle className="h-4 w-4" />Connected successfully.</p>;
+      case 'error':
+        return <p className="text-sm text-destructive flex items-center gap-2"><XCircle className="h-4 w-4" />Connection failed. Check your token.</p>;
+      case 'idle':
+      default:
+        return null;
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -55,7 +101,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
                         <Tabs
                             orientation="vertical"
                             value={activeTab}
-                            onValueChange={setActiveTab}
+                            onValueChange={onTabChange}
                             className="w-full"
                         >
                             <TabsList className="flex flex-col h-auto bg-transparent border-r">
@@ -69,57 +115,79 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
                         </Tabs>
                     </div>
                     <div className="w-2/3">
-                        <TabsContent value={activeTab} className="mt-0">
-                             {activeTab === 'github' && (
+                        <div className="space-y-4">
+                            {activeTab === 'github' && (
                                 <div className="space-y-4">
                                     <div>
                                         <Label htmlFor="github-pat">Personal Access Token</Label>
-                                        <Input id="github-pat" type="password" placeholder="ghp_..." />
+                                        <Input id="github-pat" type="password" placeholder="ghp_..." value={githubPat} onChange={(e) => setGithubPat(e.target.value)} disabled={connectionStatus === 'connecting'} />
                                         <p className="text-xs text-muted-foreground mt-1">Required scopes: `repo`.</p>
                                     </div>
-                                    <div>
-                                        <Label htmlFor="github-repo">Repository</Label>
-                                        <Input id="github-repo" placeholder="owner/repo-name" />
+                                    <div className="h-8">
+                                        {connectionStatus !== 'idle' && renderStatus()}
                                     </div>
-                                    <div>
-                                        <Label htmlFor="github-branch">Branch</Label>
-                                        <Input id="github-branch" placeholder="main" />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="github-path">File Path</Label>
-                                        <Input id="github-path" placeholder="data/tokens.json" />
-                                    </div>
+                                    <Button onClick={handleConnect} disabled={connectionStatus === 'connecting' || !githubPat}>
+                                        {connectionStatus === 'connecting' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                        Connect to GitHub
+                                    </Button>
+                                    {connectionStatus === 'connected' && (
+                                        <>
+                                            <div>
+                                                <Label htmlFor="github-repo">Repository</Label>
+                                                <Input id="github-repo" placeholder="owner/repo-name" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="github-branch">Branch</Label>
+                                                <Input id="github-branch" placeholder="main" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="github-path">File Path</Label>
+                                                <Input id="github-path" placeholder="data/tokens.json" />
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                             )}
                             {activeTab === 'azure' && (
                                 <div className="space-y-4">
                                      <div>
                                         <Label htmlFor="azure-pat">Personal Access Token</Label>
-                                        <Input id="azure-pat" type="password" />
+                                        <Input id="azure-pat" type="password" value={azurePat} onChange={(e) => setAzurePat(e.target.value)} disabled={connectionStatus === 'connecting'} />
                                     </div>
-                                    <div>
-                                        <Label htmlFor="azure-org">Organization URL</Label>
-                                        <Input id="azure-org" placeholder="https://dev.azure.com/my-org" />
+                                     <div className="h-8">
+                                        {connectionStatus !== 'idle' && renderStatus()}
                                     </div>
-                                    <div>
-                                        <Label htmlFor="azure-project">Project</Label>
-                                        <Input id="azure-project" placeholder="MyProject" />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="azure-repo">Repository</Label>
-                                        <Input id="azure-repo" placeholder="MyRepo" />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="azure-branch">Branch</Label>
-                                        <Input id="azure-branch" placeholder="main" />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="azure-path">File Path</Label>
-                                        <Input id="azure-path" placeholder="data/tokens.json" />
-                                    </div>
+                                    <Button onClick={handleConnect} disabled={connectionStatus === 'connecting' || !azurePat}>
+                                        {connectionStatus === 'connecting' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                        Connect to Azure
+                                    </Button>
+                                    {connectionStatus === 'connected' && (
+                                        <>
+                                            <div>
+                                                <Label htmlFor="azure-org">Organization URL</Label>
+                                                <Input id="azure-org" placeholder="https://dev.azure.com/my-org" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="azure-project">Project</Label>
+                                                <Input id="azure-project" placeholder="MyProject" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="azure-repo">Repository</Label>
+                                                <Input id="azure-repo" placeholder="MyRepo" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="azure-branch">Branch</Label>
+                                                <Input id="azure-branch" placeholder="main" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="azure-path">File Path</Label>
+                                                <Input id="azure-path" placeholder="data/tokens.json" />
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                             )}
-                        </TabsContent>
+                        </div>
                     </div>
                  </div>
             </TabsContent>
@@ -127,7 +195,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button>
+          <Button disabled={connectionStatus !== 'connected'}>
             <Save className="mr-2 h-4 w-4" />
             Save Changes
           </Button>
