@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { TokenPanel } from './token-panel';
 import { CanvasPanel } from './canvas-panel';
 import { PropertiesPanel } from './properties-panel';
-import { SyncPanel } from './sync-panel';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 
 export function MainLayout() {
@@ -16,26 +15,15 @@ export function MainLayout() {
   });
 
   return (
-    <div className="h-screen w-screen bg-background text-foreground">
+    <div className="h-screen w-screen bg-zinc-900 text-foreground">
         <ResizablePanelGroup direction="horizontal" className="h-full w-full">
-            <ResizablePanel defaultSize={25} minSize={20}>
-                <div className="h-full p-4">
-                    <TokenPanel setElementStyles={setElementStyles} selectedElement={selectedElement} />
-                </div>
+            <ResizablePanel defaultSize={25} minSize={20} className="bg-card">
+                <TokenPanel setElementStyles={setElementStyles} selectedElement={selectedElement} />
             </ResizablePanel>
             <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={50} minSize={30}>
-                <CanvasPanel
-                    selectedElement={selectedElement}
-                    setSelectedElement={setSelectedElement}
-                    elementStyles={elementStyles}
-                />
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={25} minSize={20}>
-                <div className="h-full p-4 flex flex-col gap-4">
-                    <PropertiesPanel selectedElement={selectedElement} elementStyle={selectedElement ? elementStyles[selectedElement] : undefined} />
-                    <SyncPanel />
+            <ResizablePanel defaultSize={75} minSize={30}>
+                <div className="h-full w-full flex items-center justify-center p-8">
+                  <p className="text-center text-muted-foreground text-sm">This is a mock canvas. In a real app, your components would be rendered here.</p>
                 </div>
             </ResizablePanel>
         </ResizablePanelGroup>

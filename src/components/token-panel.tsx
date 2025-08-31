@@ -3,13 +3,12 @@
 import { useState } from 'react';
 import { useTokens } from '@/contexts/token-provider';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { NewTokenDialog } from './new-token-dialog';
 import { TokenFlowLogo } from './tokenflow-logo';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { Token, TokenType } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { Paintbrush, Ruler, Type, ToyBrick, PlusCircle } from 'lucide-react';
+import { Paintbrush, Ruler, Type, ToyBrick, PlusCircle, Settings, MoreHorizontal } from 'lucide-react';
 
 interface TokenPanelProps {
   selectedElement: string | null;
@@ -17,115 +16,82 @@ interface TokenPanelProps {
 }
 
 const tokenTypeIcons = {
-  color: <Paintbrush className="w-4 h-4 mr-2" />,
-  spacing: <Ruler className="w-4 h-4 mr-2" />,
-  typography: <Type className="w-4 h-4 mr-2" />,
-  other: <ToyBrick className="w-4 h-4 mr-2" />,
+  color: <Paintbrush className="w-3.5 h-3.5" />,
+  spacing: <Ruler className="w-3.5 h-3.5" />,
+  typography: <Type className="w-3.5 h-3.5" />,
+  other: <ToyBrick className="w-3.5 h-3.5" />,
 };
 
 export function TokenPanel({ selectedElement, setElementStyles }: TokenPanelProps) {
   const [isDialogOpen, setDialogOpen] = useState(false);
-  const { toast } = useToast();
+  const { tokens } = useTokens();
 
-  const handleApplyToken = (token: Token) => {
-    if (!selectedElement) {
-      toast({
-        variant: 'destructive',
-        title: 'No element selected',
-        description: 'Please select an element on the canvas to apply the token.',
-      });
-      return;
+  const tokenSets = tokens.reduce((acc, token) => {
+    const type = token.type;
+    if (!acc[type]) {
+      acc[type] = [];
     }
-
-    let styleProperty: keyof React.CSSProperties | null = null;
-    switch (token.type) {
-      case 'color':
-        styleProperty = 'backgroundColor';
-        break;
-      case 'spacing':
-        styleProperty = 'padding';
-        break;
-      case 'typography':
-        styleProperty = 'font';
-        break;
-    }
-    
-    if (styleProperty) {
-      setElementStyles(prev => ({
-        ...prev,
-        [selectedElement]: {
-          ...prev[selectedElement],
-          [styleProperty!]: `var(--token-${token.name})`
-        }
-      }));
-       toast({
-        title: 'Token Applied',
-        description: `Token "${token.name}" applied to ${selectedElement}.`,
-      });
-    }
-  };
+    acc[type].push(token);
+    return acc;
+  }, {} as Record<TokenType, Token[]>);
 
   return (
-    <Card className="h-full flex flex-col border-0">
-      <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
-        <div className="flex items-center gap-2">
-            <TokenFlowLogo className="h-6 w-6" />
-            <h1 className="text-xl font-bold">TokenFlow</h1>
-        </div>
-        <Button size="sm" onClick={() => setDialogOpen(true)}>
+    <div className="h-full flex flex-col bg-card text-sm">
+      <header className="flex items-center justify-between p-2 border-b border-border">
+          <h1 className="text-sm font-semibold px-2">Tokens Studio</h1>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" className="h-7 w-7">
+                <Settings className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-7 w-7">
+                <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </div>
+      </header>
+      
+      <div className="flex-grow overflow-y-auto">
+        <Accordion type="multiple" defaultValue={Object.keys(tokenSets)} className="w-full">
+            {Object.entries(tokenSets).map(([type, tokens]) => (
+                <AccordionItem value={type} key={type} className="border-b-0">
+                    <AccordionTrigger className="px-3 py-2 text-xs font-semibold uppercase tracking-wider hover:no-underline hover:bg-secondary/50">
+                        {type}
+                    </AccordionTrigger>
+                    <AccordionContent className="pt-0 pb-2">
+                      <TokenList tokens={tokens} />
+                    </AccordionContent>
+                </AccordionItem>
+            ))}
+        </Accordion>
+      </div>
+      
+      <footer className="p-2 border-t border-border">
+        <Button size="sm" className="w-full" onClick={() => setDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />
           New Token
         </Button>
-      </CardHeader>
-      <Tabs defaultValue="all" className="flex-grow flex flex-col p-0">
-        <div className="p-4">
-            <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="all">All</TabsTrigger>
-                <TabsTrigger value="color">Colors</TabsTrigger>
-                <TabsTrigger value="spacing">Spacing</TabsTrigger>
-                <TabsTrigger value="typography">Typography</TabsTrigger>
-            </TabsList>
-        </div>
-        <CardContent className="flex-grow overflow-auto p-4 pt-0">
-          <TabsContent value="all" className="mt-0">
-            <TokenList onApplyToken={handleApplyToken} />
-          </TabsContent>
-          <TabsContent value="color" className="mt-0">
-            <TokenList type="color" onApplyToken={handleApplyToken} />
-          </TabsContent>
-          <TabsContent value="spacing" className="mt-0">
-            <TokenList type="spacing" onApplyToken={handleApplyToken} />
-          </TabsContent>
-          <TabsContent value="typography" className="mt-0">
-            <TokenList type="typography" onApplyToken={handleApplyToken} />
-          </TabsContent>
-        </CardContent>
-      </Tabs>
+      </footer>
+
       <NewTokenDialog open={isDialogOpen} onOpenChange={setDialogOpen} />
-    </Card>
+    </div>
   );
 }
 
-function TokenList({ type, onApplyToken }: { type?: TokenType, onApplyToken: (token: Token) => void }) {
-  const { tokens } = useTokens();
-  const filteredTokens = type ? tokens.filter(t => t.type === type) : tokens;
-
-  if (filteredTokens.length === 0) {
-    return <p className="text-muted-foreground text-center text-sm mt-8">No tokens of this type.</p>;
+function TokenList({ tokens }: { tokens: Token[] }) {
+  if (tokens.length === 0) {
+    return <p className="text-muted-foreground text-center text-xs px-3 py-4">No tokens in this set.</p>;
   }
 
   return (
-    <div className="space-y-2">
-      {filteredTokens.map(token => (
-        <div key={token.id} onClick={() => onApplyToken(token)} className="group rounded-lg p-3 bg-card-darker hover:bg-secondary transition-colors cursor-pointer border">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                    {token.type === 'color' && <div className="w-4 h-4 rounded-full mr-3 border" style={{ backgroundColor: token.value }}></div>}
-                    {token.type !== 'color' && <div className="mr-3 text-muted-foreground">{tokenTypeIcons[token.type]}</div>}
-                    <span className="font-medium text-sm">{token.name}</span>
-                </div>
-                <span className="text-xs text-muted-foreground font-mono">{token.value}</span>
+    <div className="space-y-1 px-2">
+      {tokens.map(token => (
+        <div key={token.id} className="group rounded-md px-2 py-1.5 hover:bg-secondary transition-colors cursor-pointer flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="text-muted-foreground w-4">
+                {token.type === 'color' ? <div className="w-3.5 h-3.5 rounded-sm border" style={{ backgroundColor: token.value }}></div> : tokenTypeIcons[token.type]}
+              </div>
+              <span className="font-mono text-xs">{token.name}</span>
             </div>
+            <span className="text-xs text-muted-foreground font-mono bg-background rounded-sm px-1.5 py-0.5 border border-transparent group-hover:border-border">{token.value}</span>
         </div>
       ))}
     </div>
