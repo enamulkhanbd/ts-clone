@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTokens } from '@/contexts/token-provider';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { Token, TokenType } from '@/lib/types';
 import { ListFilter, Plus, Trash2, CheckSquare, Square } from 'lucide-react';
@@ -33,6 +34,8 @@ interface TokenPanelProps {
 
 export function TokenPanel({ onNewToken }: TokenPanelProps) {
   const { tokenSets, activeTokenSet, setActiveTokenSet, addTokenSet, deleteToken } = useTokens();
+  const [newSetName, setNewSetName] = useState('');
+  const [showNewSetInput, setShowNewSetInput] = useState(false);
 
   const currentTokens = tokenSets[activeTokenSet] || [];
 
@@ -41,9 +44,13 @@ export function TokenPanel({ onNewToken }: TokenPanelProps) {
     return currentTokens.filter(token => (categoryTypes as readonly string[]).includes(token.type));
   }
 
-  const handleAddSet = () => {
-    const newSetName = `set-${Object.keys(tokenSets).length + 1}`;
-    addTokenSet(newSetName);
+  const handleAddSet = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newSetName.trim()) {
+      addTokenSet(newSetName.trim());
+      setNewSetName('');
+      setShowNewSetInput(false);
+    }
   }
 
   return (
@@ -67,10 +74,25 @@ export function TokenPanel({ onNewToken }: TokenPanelProps) {
                     </ul>
                 </div>
                 <div className="p-2 border-t border-border">
-                    <Button variant="secondary" size="sm" className="w-full" onClick={handleAddSet}>
+                  {showNewSetInput ? (
+                    <form onSubmit={handleAddSet} className="flex gap-2">
+                      <Input
+                        autoFocus
+                        type="text"
+                        placeholder="e.g., color/foundation"
+                        className="h-8 text-xs"
+                        value={newSetName}
+                        onChange={(e) => setNewSetName(e.target.value)}
+                        onBlur={() => { if (!newSetName) setShowNewSetInput(false) }}
+                      />
+                      <Button type="submit" size="sm" className="h-8">Create</Button>
+                    </form>
+                  ) : (
+                    <Button variant="secondary" size="sm" className="w-full" onClick={() => setShowNewSetInput(true)}>
                         <Plus className="mr-2 h-4 w-4" />
                         New Set
                     </Button>
+                  )}
                 </div>
             </ResizablePanel>
             <ResizableHandle withHandle />
