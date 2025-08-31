@@ -16,13 +16,16 @@ interface TokenContextType {
 const TokenContext = createContext<TokenContextType | undefined>(undefined);
 
 const initialTokens: Token[] = [
-  { id: '1', name: 'colorPrimary', type: 'color', value: '#64B5F6', description: 'Main brand color' },
-  { id: '2', name: 'colorBackground', type: 'color', value: '#222222', description: 'App background' },
-  { id: '3', name: 'colorText', type: 'color', value: '#F5F5F5', description: 'Primary text color' },
-  { id: '4', name: 'spacingMd', type: 'spacing', value: '16px', description: 'Medium spacing unit' },
-  { id: '5', name: 'spacingLg', type: 'spacing', value: '32px', description: 'Large spacing unit' },
-  { id: '6', name: 'fontHeading', type: 'typography', value: "600 24px/32px 'Inter'", description: 'Heading font style' },
-  { id: '7', name: 'fontBody', type: 'typography', value: "400 16px/24px 'Inter'", description: 'Body font style' },
+  { id: '1', name: 'primary', type: 'color', value: '#64B5F6', description: 'Main brand color' },
+  { id: '2', name: 'background', type: 'color', value: '#222222', description: 'App background' },
+  { id: '3', name: 'text', type: 'color', value: '#F5F5F5', description: 'Primary text color' },
+  { id: '4', name: 'md', type: 'spacing', value: '16px', description: 'Medium spacing unit' },
+  { id: '5', name: 'lg', type: 'spacing', value: '32px', description: 'Large spacing unit' },
+  { id: '6', name: 'heading', type: 'fontFamily', value: 'Inter', description: 'Heading font style' },
+  { id: '7', name: 'body', type: 'fontFamily', value: 'Inter', description: 'Body font style' },
+  { id: '8', name: 'sm', type: 'borderRadius', value: '4px', description: 'Small border radius' },
+  { id: '9', name: 'default', type: 'borderWidth', value: '1px', description: 'Default border width' },
+  { id: '10', name: 'h1', type: 'fontSize', value: '3rem', description: 'Level 1 Heading' },
 ];
 
 export function TokenProvider({ children }: { children: ReactNode }) {
