@@ -4,9 +4,10 @@ import * as React from "react"
 import { GripVertical } from "lucide-react"
 import {
   PanelGroup as ResizablePanelGroupPrimitive,
-  type PanelGroupProps as ResizablePanelGroupProps,
+  type PanelGroupProps,
   Panel as ResizablePanelPrimitive,
   PanelResizeHandle as ResizableHandlePrimitive,
+  type PanelResizeHandleProps,
 } from "react-resizable-panels"
 
 import { cn } from "@/lib/utils"
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils"
 const ResizablePanelGroup = ({
   className,
   ...props
-}: ResizablePanelGroupProps) => (
+}: PanelGroupProps) => (
   <ResizablePanelGroupPrimitive
     className={cn(
       "flex h-full w-full data-[panel-group-direction=vertical]:flex-col",
@@ -30,7 +31,7 @@ const ResizableHandle = ({
   withHandle,
   className,
   ...props
-}: React.ComponentProps<typeof ResizableHandlePrimitive> & {
+}: PanelResizeHandleProps & {
   withHandle?: boolean
 }) => (
   <ResizableHandlePrimitive
