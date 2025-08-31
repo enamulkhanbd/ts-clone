@@ -39,7 +39,7 @@ const AccordionTrigger = React.forwardRef<
       </div>
     </AccordionPrimitive.Trigger>
     {onPlusClick && (
-      <button onClick={(e) => { e.stopPropagation(); onPlusClick(e); }} className="h-7 w-7 flex items-center justify-center opacity-0 group-hover:opacity-100 mr-2 rounded hover:bg-accent">
+      <button onClick={(e) => { e.stopPropagation(); onPlusClick(e); }} className="h-7 w-7 flex items-center justify-center opacity-0 group-hover:opacity-100 mr-2 rounded hover:bg-accent/50">
         <Plus className="h-4 w-4" />
       </button>
     )}

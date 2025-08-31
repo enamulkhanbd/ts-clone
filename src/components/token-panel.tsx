@@ -13,9 +13,9 @@ import { ScrollArea } from './ui/scroll-area';
 const tokenCategories = {
   "Sizing": ["sizing", "spacing"],
   "Color": ["color"],
+  "Typography": ["typography", "fontFamily", "fontWeight", "lineHeight", "fontSize", "letterSpacing", "paragraphSpacing", "textCase", "textDecoration"],
   "Border": ["borderRadius", "borderWidth", "border"],
   "Effect": ["opacity", "boxShadow"],
-  "Typography": ["typography", "fontFamily", "fontWeight", "lineHeight", "fontSize", "letterSpacing", "paragraphSpacing", "textCase", "textDecoration"],
   "Composition": ["composition"],
   "Other": ["assets", "dimension", "boolean", "text", "number", "other"]
 } as const;
@@ -58,20 +58,22 @@ export function TokenPanel({ onNewToken }: TokenPanelProps) {
         <ResizablePanelGroup direction="horizontal">
             <ResizablePanel defaultSize={35} minSize={25} className="flex flex-col">
                 <div className="p-2 flex-grow">
-                    <ul className="space-y-1">
-                       {Object.keys(tokenSets).map(setName => (
-                         <li 
-                            key={setName}
-                            className={`flex items-center justify-between rounded-md px-2 py-1.5 cursor-pointer ${activeTokenSet === setName ? 'bg-secondary' : 'hover:bg-secondary/50'}`}
-                            onClick={() => setActiveTokenSet(setName)}
-                          >
-                              <div className="flex items-center gap-2">
-                                  {activeTokenSet === setName ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
-                                  <span className="text-sm font-medium">{setName}</span>
-                              </div>
-                          </li>
-                       ))}
-                    </ul>
+                    <ScrollArea className="h-full">
+                      <ul className="space-y-1">
+                        {Object.keys(tokenSets).map(setName => (
+                          <li 
+                              key={setName}
+                              className={`flex items-center justify-between rounded-md px-2 py-1.5 cursor-pointer ${activeTokenSet === setName ? 'bg-secondary' : 'hover:bg-secondary/50'}`}
+                              onClick={() => setActiveTokenSet(setName)}
+                            >
+                                <div className="flex items-center gap-2">
+                                    {activeTokenSet === setName ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                                    <span className="text-sm font-medium">{setName}</span>
+                                </div>
+                            </li>
+                        ))}
+                      </ul>
+                    </ScrollArea>
                 </div>
                 <div className="p-2 border-t border-border">
                   {showNewSetInput ? (
@@ -100,7 +102,7 @@ export function TokenPanel({ onNewToken }: TokenPanelProps) {
                 <ScrollArea className="flex-grow">
                     <Accordion type="multiple" defaultValue={Object.keys(tokenCategories)} className="w-full">
                         {Object.keys(tokenCategories).map((category) => (
-                            <CategoryAccordion key={category} category={category as Category} getTokensForCategory={getTokensForCategory} onNewToken={onNewToken} />
+                          <CategoryAccordion key={category} category={category as Category} getTokensForCategory={getTokensForCategory} onNewToken={onNewToken} />
                         ))}
                     </Accordion>
                 </ScrollArea>
