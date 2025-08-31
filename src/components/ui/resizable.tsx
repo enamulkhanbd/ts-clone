@@ -6,6 +6,7 @@ import {
   PanelGroup as ResizablePanelGroupPrimitive,
   type PanelGroupProps,
   Panel as ResizablePanelPrimitive,
+  type PanelProps,
   PanelResizeHandle as ResizableHandlePrimitive,
   type PanelResizeHandleProps,
 } from "react-resizable-panels"
@@ -49,4 +50,4 @@ const ResizableHandle = ({
   </ResizableHandlePrimitive>
 )
 
-export { ResizablePanelGroup, ResizablePanel, ResizableHandle }
+export { ResizablePanelGroup, ResizablePanel, ResizableHandle, type PanelProps, type PanelGroupProps, type PanelResizeHandleProps };

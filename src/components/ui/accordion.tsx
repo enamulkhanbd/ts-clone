@@ -5,7 +5,6 @@ import * as AccordionPrimitive from "@radix-ui/react-accordion"
 import { ChevronDown, Plus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Button } from "./button"
 
 const Accordion = AccordionPrimitive.Root
 
@@ -23,8 +22,8 @@ AccordionItem.displayName = "AccordionItem"
 
 const AccordionTrigger = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> & { onPlusClick?: () => void }
+>(({ className, children, onPlusClick, ...props }, ref) => (
   <AccordionPrimitive.Header className="flex group">
     <AccordionPrimitive.Trigger
       ref={ref}
@@ -39,9 +38,11 @@ const AccordionTrigger = React.forwardRef<
         {children}
       </div>
     </AccordionPrimitive.Trigger>
-    <Button variant="ghost" size="icon" className="h-7 w-7 opacity-0 group-hover:opacity-100 mr-2">
-      <Plus className="h-4 w-4" />
-    </Button>
+    {onPlusClick && (
+      <button onClick={(e) => { e.stopPropagation(); onPlusClick(); }} className="h-7 w-7 flex items-center justify-center opacity-0 group-hover:opacity-100 mr-2 rounded hover:bg-accent">
+        <Plus className="h-4 w-4" />
+      </button>
+    )}
   </AccordionPrimitive.Header>
 ))
 AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName

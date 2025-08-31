@@ -5,11 +5,9 @@ import { useTokens } from '@/contexts/token-provider';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { Token, TokenType } from '@/lib/types';
-import { Check, GripVertical, ListFilter, Plus, PlusCircle, Trash2 } from 'lucide-react';
-import { Badge } from './ui/badge';
+import { ListFilter, Plus, Trash2, CheckSquare, Square } from 'lucide-react';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './ui/resizable';
 import { ScrollArea } from './ui/scroll-area';
-import { Checkbox } from './ui/checkbox';
 
 const tokenCategories = {
   "Sizing": ["sizing", "spacing"],
@@ -17,15 +15,15 @@ const tokenCategories = {
   "Border": ["borderRadius", "borderWidth", "border"],
   "Effect": ["opacity", "boxShadow"],
   "Typography": ["typography", "fontFamily", "fontWeight", "lineHeight", "fontSize", "letterSpacing", "paragraphSpacing", "textCase", "textDecoration"],
-  "Other": ["composition", "assets", "dimension", "boolean", "text", "number", "other"]
+  "Composition": ["composition"],
+  "Other": ["assets", "dimension", "boolean", "text", "number", "other"]
 } as const;
 
 type Category = keyof typeof tokenCategories;
 
-
 const tokenTypeIcons: Record<string, React.ReactNode> = {
-  sizing: <GripVertical className="w-3.5 h-3.5" />,
-  spacing: <GripVertical className="w-3.5 h-3.5" />,
+  sizing: <div className="w-3.5 h-3.5" />,
+  spacing: <div className="w-3.5 h-3.5" />,
   color: <div className="w-3.5 h-3.5 rounded-sm border" />,
 };
 
@@ -34,35 +32,18 @@ interface TokenPanelProps {
 }
 
 export function TokenPanel({ onNewToken }: TokenPanelProps) {
-  const { tokens } = useTokens();
-  const [activeTokenSet, setActiveTokenSet] = useState('global');
+  const { tokenSets, activeTokenSet, setActiveTokenSet, addTokenSet, deleteToken } = useTokens();
 
-  const tokenSets = {
-    global: tokens
-  };
+  const currentTokens = tokenSets[activeTokenSet] || [];
 
-  const currentTokens = tokenSets[activeTokenSet as keyof typeof tokenSets] || [];
-
-  const getTokensForCategory = (category: Category): Record<string, Token[]> => {
+  const getTokensForCategory = (category: Category): Token[] => {
     const categoryTypes = tokenCategories[category];
-    const relevantTokens = currentTokens.filter(token => (categoryTypes as readonly string[]).includes(token.type));
+    return currentTokens.filter(token => (categoryTypes as readonly string[]).includes(token.type));
+  }
 
-    const grouped = relevantTokens.reduce((acc, token) => {
-        if (!acc[token.type]) {
-            acc[token.type] = [];
-        }
-        acc[token.type].push(token);
-        return acc;
-    }, {} as Record<string, Token[]>);
-
-    // Ensure all types for the category exist, even if empty
-    categoryTypes.forEach(type => {
-        if (!grouped[type]) {
-            grouped[type] = [];
-        }
-    })
-
-    return grouped;
+  const handleAddSet = () => {
+    const newSetName = `set-${Object.keys(tokenSets).length + 1}`;
+    addTokenSet(newSetName);
   }
 
   return (
@@ -71,19 +52,22 @@ export function TokenPanel({ onNewToken }: TokenPanelProps) {
             <ResizablePanel defaultSize={35} minSize={25} className="flex flex-col">
                 <div className="p-2 flex-grow">
                     <ul className="space-y-1">
-                       <li 
-                          className={`flex items-center justify-between rounded-md px-2 py-1.5 cursor-pointer ${activeTokenSet === 'global' ? 'bg-secondary' : 'hover:bg-secondary/50'}`}
-                          onClick={() => setActiveTokenSet('global')}
-                        >
-                            <div className="flex items-center gap-2">
-                                <Checkbox checked={activeTokenSet === 'global'} id="set-global" />
-                                <label htmlFor="set-global" className="text-sm font-medium">global</label>
-                            </div>
-                        </li>
+                       {Object.keys(tokenSets).map(setName => (
+                         <li 
+                            key={setName}
+                            className={`flex items-center justify-between rounded-md px-2 py-1.5 cursor-pointer ${activeTokenSet === setName ? 'bg-secondary' : 'hover:bg-secondary/50'}`}
+                            onClick={() => setActiveTokenSet(setName)}
+                          >
+                              <div className="flex items-center gap-2">
+                                  {activeTokenSet === setName ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                                  <span className="text-sm font-medium">{setName}</span>
+                              </div>
+                          </li>
+                       ))}
                     </ul>
                 </div>
                 <div className="p-2 border-t border-border">
-                    <Button variant="secondary" size="sm" className="w-full">
+                    <Button variant="secondary" size="sm" className="w-full" onClick={handleAddSet}>
                         <Plus className="mr-2 h-4 w-4" />
                         New Set
                     </Button>
@@ -118,75 +102,53 @@ export function TokenPanel({ onNewToken }: TokenPanelProps) {
   );
 }
 
-function CategoryAccordion({ category, getTokensForCategory, onNewToken }: { category: Category, getTokensForCategory: (c: Category) => Record<string, Token[]>, onNewToken: () => void }) {
-    const tokensByType = getTokensForCategory(category);
-    const isPro = category === 'Composition';
-    
-    // Don't render Typography parent if no typography tokens exist
-    if (category === 'Typography' && Object.values(tokensByType).every(arr => arr.length === 0)) {
-        return null;
-    }
-
-    const renderTrigger = (name: string, isChild: boolean) => (
-        <AccordionTrigger className={`px-3 py-2 text-xs font-semibold uppercase tracking-wider hover:no-underline hover:bg-secondary/50 ${isChild ? 'pl-6' : ''}`}>
-            <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-2">
-                    {name} 
-                    {isPro && <Badge variant="secondary" className="text-purple-400">GET PRO</Badge>}
-                </div>
-            </div>
-        </AccordionTrigger>
-    );
+function CategoryAccordion({ category, getTokensForCategory, onNewToken }: { category: Category, getTokensForCategory: (c: Category) => Token[], onNewToken: () => void }) {
+    const tokens = getTokensForCategory(category);
     
     return (
-        <AccordionItem value={category} className="border-b border-border">
-            {renderTrigger(category, false)}
-            <AccordionContent className="p-0">
-                {category !== 'Typography' ? (
-                   <TokenList tokens={Object.values(tokensByType).flat()} onNewToken={onNewToken} />
-                ) : (
-                    <Accordion type="multiple" className="w-full">
-                        {Object.entries(tokensByType).map(([type, tokens]) => {
-                           if (tokens.length === 0) return null;
-                           return (
-                                <AccordionItem key={type} value={type} className="border-0">
-                                    {renderTrigger(type, true)}
-                                    <AccordionContent className="pl-6 pr-3 pb-2 pt-0">
-                                        <TokenList tokens={tokens} onNewToken={onNewToken} />
-                                    </AccordionContent>
-                                </AccordionItem>
-                            )
-                        })}
-                    </Accordion>
-                )}
-            </AccordionContent>
+        <AccordionItem value={category} className="border-b-0">
+           <AccordionTrigger 
+             className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:no-underline hover:bg-secondary/50 rounded-sm"
+             onPlusClick={onNewToken}
+            >
+              <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center gap-2">
+                      {category}
+                  </div>
+              </div>
+          </AccordionTrigger>
+          <AccordionContent className="p-0">
+             <TokenList tokens={tokens} />
+          </AccordionContent>
         </AccordionItem>
     );
 }
 
-function TokenList({ tokens, onNewToken }: { tokens: Token[], onNewToken: () => void }) {
+function TokenList({ tokens }: { tokens: Token[] }) {
+  const { deleteToken } = useTokens();
+  
+  if (tokens.length === 0) {
+    return <p className="px-3 py-2 text-xs text-muted-foreground">No tokens in this category.</p>;
+  }
+
   return (
     <div className="space-y-1 px-3 py-2">
       {tokens.map(token => (
         <div key={token.id} className="group rounded-md px-2 py-1.5 hover:bg-secondary transition-colors cursor-pointer flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <div className="text-muted-foreground w-4">
-                {token.type === 'color' ? <div className="w-3.5 h-3.5 rounded-sm border" style={{ backgroundColor: token.value }}></div> : tokenTypeIcons[token.type]}
+              <div className="text-muted-foreground w-4 flex items-center justify-center">
+                {token.type === 'color' ? <div className="w-3 h-3 rounded-sm border" style={{ backgroundColor: token.value }}></div> : tokenTypeIcons[token.type]}
               </div>
               <span className="font-mono">{token.name}</span>
             </div>
             <div className="flex items-center gap-2">
                 <span className="text-muted-foreground font-mono bg-background rounded-sm px-1.5 py-0.5 border border-transparent group-hover:border-border">{token.value}</span>
-                 <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100">
+                 <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={() => deleteToken(token.id)}>
                     <Trash2 className="h-3.5 w-3.5 text-muted-foreground"/>
                  </Button>
             </div>
         </div>
       ))}
-      <button onClick={onNewToken} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors w-full text-left rounded-md px-2 py-1.5 mt-2">
-          <PlusCircle className="w-3.5 h-3.5" />
-          <span>New Token</span>
-      </button>
     </div>
   );
 }

@@ -6,11 +6,15 @@ import type { Token, TokenType } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
 interface TokenContextType {
+  tokenSets: Record<string, Token[]>;
+  activeTokenSet: string;
   tokens: Token[];
   addToken: (token: Omit<Token, 'id'>) => void;
   updateToken: (token: Token) => void;
   deleteToken: (tokenId: string) => void;
   getTokensByType: (type: TokenType) => Token[];
+  setActiveTokenSet: (setName: string) => void;
+  addTokenSet: (setName: string) => void;
 }
 
 const TokenContext = createContext<TokenContextType | undefined>(undefined);
@@ -29,8 +33,11 @@ const initialTokens: Token[] = [
 ];
 
 export function TokenProvider({ children }: { children: ReactNode }) {
-  const [tokens, setTokens] = useState<Token[]>(initialTokens);
+  const [tokenSets, setTokenSets] = useState<Record<string, Token[]>>({ global: initialTokens });
+  const [activeTokenSet, setActiveTokenSet] = useState('global');
   const { toast } = useToast();
+
+  const allTokens = Object.values(tokenSets).flat();
 
   useEffect(() => {
     const styleId = 'dynamic-token-styles';
@@ -41,13 +48,13 @@ export function TokenProvider({ children }: { children: ReactNode }) {
       document.head.appendChild(styleSheet);
     }
     
-    const cssVariables = tokens.map(token => `--token-${token.name}: ${token.value};`).join('\n');
+    const cssVariables = allTokens.map(token => `--token-${token.name}: ${token.value};`).join('\n');
     styleSheet.innerHTML = `:root { ${cssVariables} }`;
 
-  }, [tokens]);
+  }, [tokenSets]);
 
   const addToken = useCallback((tokenData: Omit<Token, 'id'>) => {
-    if (tokens.some(t => t.name === tokenData.name)) {
+    if (allTokens.some(t => t.name === tokenData.name)) {
       toast({
         variant: 'destructive',
         title: 'Error',
@@ -57,15 +64,31 @@ export function TokenProvider({ children }: { children: ReactNode }) {
     }
     const newId = Date.now().toString();
     const newToken = { id: newId, ...tokenData };
-    setTokens(prev => [newToken, ...prev]);
+    
+    setTokenSets(prev => {
+      const newSets = { ...prev };
+      newSets[activeTokenSet] = [newToken, ...newSets[activeTokenSet]];
+      return newSets;
+    });
+
     toast({
         title: 'Token Created',
-        description: `Token "${newToken.name}" has been successfully created.`,
+        description: `Token "${newToken.name}" has been successfully created in set "${activeTokenSet}".`,
     })
-  }, [tokens, toast]);
+  }, [allTokens, activeTokenSet, toast]);
 
   const updateToken = useCallback((updatedToken: Token) => {
-    setTokens(prev => prev.map(t => t.id === updatedToken.id ? updatedToken : t));
+     setTokenSets(prev => {
+      const newSets = { ...prev };
+      for (const setName in newSets) {
+        const tokenIndex = newSets[setName].findIndex(t => t.id === updatedToken.id);
+        if (tokenIndex > -1) {
+          newSets[setName][tokenIndex] = updatedToken;
+          break;
+        }
+      }
+      return newSets;
+    });
     toast({
         title: 'Token Updated',
         description: `Token "${updatedToken.name}" has been successfully updated.`,
@@ -73,18 +96,57 @@ export function TokenProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const deleteToken = useCallback((tokenId: string) => {
-    setTokens(prev => prev.filter(t => t.id !== tokenId));
+    let deletedTokenName = '';
+    setTokenSets(prev => {
+      const newSets = { ...prev };
+       for (const setName in newSets) {
+        const tokenIndex = newSets[setName].findIndex(t => t.id === tokenId);
+        if (tokenIndex > -1) {
+          deletedTokenName = newSets[setName][tokenIndex].name;
+          newSets[setName] = newSets[setName].filter(t => t.id !== tokenId);
+          break;
+        }
+      }
+      return newSets;
+    });
      toast({
         title: 'Token Deleted',
-        description: `Token has been deleted.`,
+        description: `Token "${deletedTokenName}" has been deleted.`,
     })
   }, [toast]);
 
-  const getTokensByType = useCallback((type: TokenType) => {
-    return tokens.filter(t => t.type === type);
-  }, [tokens]);
+  const addTokenSet = useCallback((setName: string) => {
+    if (tokenSets[setName]) {
+       toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: `A token set named "${setName}" already exists.`,
+      });
+      return;
+    }
+    setTokenSets(prev => ({...prev, [setName]: []}));
+    setActiveTokenSet(setName);
+    toast({
+      title: 'Token Set Created',
+      description: `New set "${setName}" has been created.`,
+    })
+  }, [tokenSets, toast]);
 
-  const value = { tokens, addToken, updateToken, deleteToken, getTokensByType };
+  const getTokensByType = useCallback((type: TokenType) => {
+    return (tokenSets[activeTokenSet] || []).filter(t => t.type === type);
+  }, [tokenSets, activeTokenSet]);
+
+  const value = { 
+    tokenSets, 
+    activeTokenSet,
+    tokens: tokenSets[activeTokenSet] || [],
+    addToken, 
+    updateToken, 
+    deleteToken, 
+    getTokensByType,
+    setActiveTokenSet,
+    addTokenSet
+  };
 
   return <TokenContext.Provider value={value}>{children}</TokenContext.Provider>;
 }
