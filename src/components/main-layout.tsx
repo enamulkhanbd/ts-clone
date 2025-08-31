@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { TokenPanel } from './token-panel';
 import { SettingsDialog } from './settings-dialog';
 import { NewTokenDialog } from './new-token-dialog';
+import { JsonViewer } from './json-viewer';
 import { TokenFlowLogo } from './tokenflow-logo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MoreHorizontal, X, Search, ListTree, Braces, Copy, GitBranch, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
+import { MoreHorizontal, X, Search, ListTree, Copy, GitBranch, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
@@ -82,17 +83,15 @@ export function MainLayout() {
         <TabsContent value="inspect" className="p-4 text-sm text-muted-foreground mt-0">
           Inspect your tokens here.
         </TabsContent>
-         <TabsContent value="json" className="flex-grow overflow-hidden mt-0 flex flex-col">
+        <TabsContent value="json" className="flex-grow overflow-hidden mt-0 flex flex-col">
             <div className="p-2 border-b border-border">
                 <Button onClick={handleCopy} size="sm">
                     <Copy className="mr-2 h-4 w-4" />
                     Copy JSON
                 </Button>
             </div>
-            <ScrollArea className="flex-grow rounded-md bg-stone-950">
-                <pre className="text-sm text-white/80 p-4 font-mono">
-                    <code>{jsonString}</code>
-                </pre>
+            <ScrollArea className="flex-grow rounded-md bg-[#1e1e1e]">
+                <JsonViewer jsonString={jsonString} />
             </ScrollArea>
         </TabsContent>
       </Tabs>
