@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { TokenPanel } from './token-panel';
 import { SettingsDialog } from './settings-dialog';
 import { NewTokenDialog } from './new-token-dialog';
@@ -23,8 +23,11 @@ export function MainLayout() {
   const { tokenSets, setTokenSetsFromString } = useTokens();
   const { toast } = useToast();
 
-  const [editedJson, setEditedJson] = useState(JSON.stringify(tokenSets, null, 2));
+  const originalJson = useMemo(() => JSON.stringify(tokenSets, null, 2), [tokenSets]);
+  const [editedJson, setEditedJson] = useState(originalJson);
   const [jsonError, setJsonError] = useState(false);
+  
+  const hasChanges = editedJson !== originalJson;
 
   const handleJsonChange = (newJson: string) => {
     setEditedJson(newJson);
@@ -115,16 +118,18 @@ export function MainLayout() {
           Inspect your tokens here.
         </TabsContent>
         <TabsContent value="json" className="flex-grow overflow-hidden mt-0 flex flex-col">
-            <div className="p-2 border-b border-border flex justify-between items-center">
+            <div className="p-2 border-b border-border flex justify-between items-center min-h-[50px]">
                 <div className="flex gap-2">
-                    <Button onClick={handleCopy} size="sm">
+                    <Button onClick={handleCopy} size="sm" variant="outline">
                         <Copy className="mr-2 h-4 w-4" />
                         Copy JSON
                     </Button>
-                    <Button onClick={handleApplyJson} size="sm" variant="outline" disabled={jsonError}>
-                        <Save className="mr-2 h-4 w-4" />
-                        Apply & Save Changes
-                    </Button>
+                    {hasChanges && (
+                        <Button onClick={handleApplyJson} size="sm" disabled={jsonError}>
+                            <Save className="mr-2 h-4 w-4" />
+                            Apply & Save Changes
+                        </Button>
+                    )}
                 </div>
                  {jsonError && <p className="text-xs text-destructive">Invalid JSON format</p>}
             </div>
